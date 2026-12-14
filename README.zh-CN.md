@@ -6,7 +6,7 @@
   PsyUnreal
 </h1>
 
-[English](README.md) · [PsyGames Lab](https://github.com/psygames-lab/.github/blob/main/profile/README.zh-CN.md) · [契约速查](https://github.com/psygames-lab/psyspec/blob/main/README.zh-CN.md#契约速查)
+[English](README.md) · [官网](https://psygames-lab.github.io/) · [PsyGames Lab](https://github.com/psygames-lab/.github/blob/main/profile/README.zh-CN.md) · [契约速查](https://github.com/psygames-lab/psyspec/blob/main/README.zh-CN.md#契约速查)
 
 **当前为开发骨架。** 现阶段只能在本地查看计划对接的 PsySpec 版本。行为事件采集、会话导出及 [PsyBridge](https://github.com/psygames-lab/psybridge) 通信仍在规划中。
 
