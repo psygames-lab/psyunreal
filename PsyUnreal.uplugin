@@ -1,0 +1,20 @@
+{
+    "FileVersion": 3,
+    "Version": 1,
+    "VersionName": "0.1.0-preview.1",
+    "FriendlyName": "PsyUnreal",
+    "Description": "Unreal Engine integration scaffold for PsyGames Lab. Exposes target PsySpec versions only.",
+    "Category": "Research",
+    "CreatedBy": "PsyGames Lab",
+    "CreatedByURL": "https://github.com/psygames-lab",
+    "DocsURL": "https://github.com/psygames-lab/psyunreal",
+    "CanContainContent": false,
+    "IsExperimentalVersion": true,
+    "Modules": [
+        {
+            "Name": "PsyUnreal",
+            "Type": "Runtime",
+            "LoadingPhase": "Default"
+        }
+    ]
+}
