@@ -51,7 +51,7 @@ bool UPsySession::StartSession(const FString& Game, const FString& Study, const 
     Manifest->SetStringField(TEXT("schema_version"), TEXT("0.2.0"));
     auto Meta = MakeShared<FJsonObject>();
     Meta->SetStringField(TEXT("sdk"), TEXT("psyunreal"));
-    Meta->SetStringField(TEXT("sdk_version"), TEXT("0.2.0"));
+    Meta->SetStringField(TEXT("sdk_version"), TEXT("0.3.0"));
     Meta->SetStringField(TEXT("clock_id"), TEXT("ue.platform_time"));
     Meta->SetBoolField(TEXT("offline_mock"), bMock);
     auto Rules = MakeShared<FJsonObject>();

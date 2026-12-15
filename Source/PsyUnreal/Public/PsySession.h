@@ -21,9 +21,12 @@ public:
     bool StartSession(const FString& Game, const FString& Study, const FString& Participant,
         const FString& Build, const FString& Catalog, const FString& CatalogVersion, bool bOfflineMock);
 
-    /** After StartSession, before BeginBlock. Wait for Ready before logging. */
+    /** After StartSession, before BeginBlock. Optional OBS capture requires a standalone Windows game. */
     UFUNCTION(BlueprintCallable, Category="PsyUnreal")
-    bool OpenBridgeMock(const FString& Executable);
+    bool OpenBridgeMock(const FString& Executable, bool bRecordVideo = false);
+
+    UFUNCTION(BlueprintPure, Category="PsyUnreal")
+    FString GetBridgeError() const;
 
     UFUNCTION(BlueprintPure, Category="PsyUnreal")
     EPsyBridgeState GetBridgeState() const;

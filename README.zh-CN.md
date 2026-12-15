@@ -8,7 +8,7 @@
 
 [English](README.md) · [官网](https://psygames-lab.github.io/) · [PsyGames Lab](https://github.com/psygames-lab/.github/blob/main/profile/README.zh-CN.md) · [契约速查](https://github.com/psygames-lab/psyspec/blob/main/README.zh-CN.md#契约速查)
 
-**0.2.0 · Unreal Engine 记录插件。** 通过 C++ 或蓝图采集 PsySpec 0.2.0 事件，支持纯行为记录、离线模拟标记，以及 Windows 上的 PsyBridge 实时 Mock。当前未启用真实设备输出或视频录像。
+**0.3.0 · Unreal Engine 记录插件。** 通过 C++ 或蓝图采集 PsySpec 0.2.0 事件，支持纯行为记录、离线模拟标记、Windows 上的 PsyBridge 实时 Mock 和可选的 OBS 录像。当前未启用真实设备打标。
 
 ## 试用 Unreal Engine 插件
 
@@ -51,6 +51,10 @@ void CheckPsyUnreal()
 - 对会话目录运行 [PsySpec 核对](https://github.com/psygames-lab/psyspec/blob/main/README.zh-CN.md#第一次使用)。同级合集中的 `unrealgames/games/pacman-unreal/verify.py` 通过 Win64 游戏的 C++ 接口检查三种记录模式。蓝图节点尚未单独连线测试。
 
 ## Windows 实时 Mock
+
+录像默认关闭。征得同意后，传入 `OpenBridgeMock(Executable, true)` 开启录像。请用独立的 Windows 游戏窗口，确保标题唯一，并使用支持 PsyUnreal 的新版 PsyBridge 命令行程序。SDK 从游戏视口获取窗口句柄，拒绝录制编辑器内嵌视口。OBS 须空闲，开启 WebSocket，关闭工作室模式，将全局桌面音频和麦克风静音。临时场景采集游戏窗口及其应用音频。
+
+录像模式下等到 Ready 再开始试次，等到 Closed 再退出。视频位于会话目录，文件名见 `bridge.json`。中断时在 End Session 前读取 Get Bridge Error。游戏可在 Ready 和 Close Bridge 时显示同步提示，SDK 为结束提示预留 650 毫秒。软件时钟不能直接代表屏幕实际出帧时间。
 
 1. 调用 Start Session，关闭 Offline Mock。紧接着调用 Open Bridge Mock，传入可信的 PsyBridge 命令行程序绝对路径，保留旁边的 `_internal` 目录。游戏自动启动私有子进程，通过管道获取本机临时端口和配对码。
 2. 逐帧查询 Get Bridge State，等到 Ready 再调用 Begin Block。需要打标时继续向 Log Event 传入事件表中的代码和标签。SDK 自动发送首尾同步标记 241 和 242。

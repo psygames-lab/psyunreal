@@ -1,9 +1,9 @@
 {
     "FileVersion": 3,
-    "Version": 3,
-    "VersionName": "0.2.0",
+    "Version": 4,
+    "VersionName": "0.3.0",
     "FriendlyName": "PsyUnreal",
-    "Description": "PsySpec session recording with offline markers or managed PsyBridge Mock for C++ and Blueprint.",
+    "Description": "PsySpec sessions, managed PsyBridge Mock and optional OBS window capture for C++ and Blueprint.",
     "Category": "Research",
     "CreatedBy": "PsyGames Lab",
     "CreatedByURL": "https://github.com/psygames-lab",
