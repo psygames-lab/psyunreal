@@ -1,9 +1,9 @@
 {
     "FileVersion": 3,
-    "Version": 1,
-    "VersionName": "0.1.0-preview.1",
+    "Version": 3,
+    "VersionName": "0.2.0",
     "FriendlyName": "PsyUnreal",
-    "Description": "Unreal Engine integration scaffold for PsyGames Lab. Exposes target PsySpec versions only.",
+    "Description": "PsySpec session recording with offline markers or managed PsyBridge Mock for C++ and Blueprint.",
     "Category": "Research",
     "CreatedBy": "PsyGames Lab",
     "CreatedByURL": "https://github.com/psygames-lab",

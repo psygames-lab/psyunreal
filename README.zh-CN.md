@@ -8,9 +8,7 @@
 
 [English](README.md) · [官网](https://psygames-lab.github.io/) · [PsyGames Lab](https://github.com/psygames-lab/.github/blob/main/profile/README.zh-CN.md) · [契约速查](https://github.com/psygames-lab/psyspec/blob/main/README.zh-CN.md#契约速查)
 
-**当前为开发骨架。** 现阶段只能在本地查看计划对接的 PsySpec 版本。行为事件采集、会话导出及 [PsyBridge](https://github.com/psygames-lab/psybridge) 通信仍在规划中。
-
-尚未在 Unreal Engine 中编译编辑器目标或验证蓝图节点。
+**0.2.0 · Unreal Engine 记录插件。** 通过 C++ 或蓝图采集 PsySpec 0.2.0 事件，支持纯行为记录、离线模拟标记，以及 Windows 上的 PsyBridge 实时 Mock。当前未启用真实设备输出或视频录像。
 
 ## 试用 Unreal Engine 插件
 
@@ -43,4 +41,19 @@ void CheckPsyUnreal()
 
 输出日志预期显示 `PsySpec 0.2.0 / Bridge 0.1`。C++ 和蓝图共用同一个[函数库](Source/PsyUnreal/Public/PsyUnrealLibrary.h)。
 
-首个采集目标是记录一局包含三次响应的本地会话，并通过 [PsySpec 核对](https://github.com/psygames-lab/psyspec/blob/main/README.zh-CN.md#第一次使用)。
+## 记录一局
+
+在游戏线程获取 [PsySession 游戏实例子系统](Source/PsyUnreal/Public/PsySession.h)。蓝图依次调用 **Start Session → Begin Block → Log Event → End Block → End Session**，并检查返回值。结束会话时会自动关闭尚未结束的区块。[英文版](README.md#record-a-session)附有三次响应的 C++ 最小示例，正式使用时应在每次响应发生时调用 Log Event。
+
+- 获得知情同意后，给 Start Session 传入参与者代号。请避免使用真实姓名。
+- 将事件类型、标签和 JSON 对象字符串传给 Log Event。启用 Offline Mock 时，游戏可额外指定事件表中的标记码（1–255）和标签。传 0 则跳过标记。
+- 每局在 `Saved/PsyUnreal/<session_id>/` 写入会话清单和 UTF-8 原始事件 JSONL。时间戳取自本机单调时钟，单位为微秒。记录中途关闭程序会标为未完成。
+- 对会话目录运行 [PsySpec 核对](https://github.com/psygames-lab/psyspec/blob/main/README.zh-CN.md#第一次使用)。同级合集中的 `unrealgames/games/pacman-unreal/verify.py` 通过 Win64 游戏的 C++ 接口检查三种记录模式。蓝图节点尚未单独连线测试。
+
+## Windows 实时 Mock
+
+1. 调用 Start Session，关闭 Offline Mock。紧接着调用 Open Bridge Mock，传入可信的 PsyBridge 命令行程序绝对路径，保留旁边的 `_internal` 目录。游戏自动启动私有子进程，通过管道获取本机临时端口和配对码。
+2. 逐帧查询 Get Bridge State，等到 Ready 再调用 Begin Block。需要打标时继续向 Log Event 传入事件表中的代码和标签。SDK 自动发送首尾同步标记 241 和 242。
+3. 调用 Close Bridge，自动结束当前区块。保持游戏运行，等到所有回执和末次对时完成，状态变为 Closed 后调用 End Session。出现失败或 Interrupted 时，以 `interrupted` 结束会话。重试时开新会话，不重发旧标记。
+
+同一会话目录下，SDK 保存 `clock_pairs.jsonl` 与 `marker_requests.jsonl`，Bridge 保存 `markers.jsonl` 与 `bridge.json`。用 PsySpec 和游戏事件表交叉核对两端记录。模拟回执只能证明软件链路通畅。

@@ -8,9 +8,7 @@
 
 [简体中文](README.zh-CN.md) · [Website](https://psygames-lab.github.io/) · [PsyGames Lab](https://github.com/psygames-lab) · [PsySpec contract](https://github.com/psygames-lab/psyspec#protocol)
 
-**Development scaffold.** You can inspect the target PsySpec versions locally. Event capture, session export and [PsyBridge](https://github.com/psygames-lab/psybridge) connections are still planned.
-
-The plugin still needs an Unreal Editor build and a Blueprint smoke test.
+**0.2.0 · Recording for Unreal Engine.** Capture PsySpec 0.2.0 events in C++ or Blueprints. Choose local recording, offline markers or a managed PsyBridge Mock session on Windows. Physical output and video are not enabled.
 
 ## Try the Unreal Engine plugin
 
@@ -43,4 +41,36 @@ void CheckPsyUnreal()
 
 The Output Log should show `PsySpec 0.2.0 / Bridge 0.1`. The [Blueprint library](Source/PsyUnreal/Public/PsyUnrealLibrary.h) exposes the same function to both callers.
 
-The first recording milestone is a local three-response session that passes [PsySpec verification](https://github.com/psygames-lab/psyspec#check-a-session).
+## Record a session
+
+Use the [PsySession game instance subsystem](Source/PsyUnreal/Public/PsySession.h) on the game thread. In Blueprints, get the subsystem and call **Start Session → Begin Block → Log Event → End Block → End Session**. Check each return value. End Session closes an open block automatically.
+
+In a C++ actor, include `PsySession.h` and `Engine/GameInstance.h`. Use a pseudonymous participant code after consent.
+
+```cpp
+auto* Session = GetGameInstance()->GetSubsystem<UPsySession>();
+if (!Session->StartSession(TEXT("example"), TEXT("pilot"), TEXT("QA1"),
+    TEXT("1.0.0"), TEXT("pilot.responses"), TEXT("1.0.0"), false)) return;
+bool Ok = Session->BeginBlock();
+for (int32 Index = 1; Ok && Index <= 3; ++Index)
+{
+    Ok = Session->LogEvent(TEXT("input"), TEXT("response"),
+        FString::Printf(TEXT("{\"index\":%d}"), Index));
+}
+if (!Session->EndSession(Ok ? TEXT("finished") : TEXT("interrupted")))
+{
+    UE_LOG(LogTemp, Warning, TEXT("Incomplete session in %s"), *Session->GetSessionDirectory());
+}
+```
+
+The loop is a smoke test. For experiments call Log Event at each response. Pass a JSON object string. To add linked mock markers, enable Offline Mock and supply a code (1–255) and label from your game's catalog. Zero omits the marker. Game code chooses the codes.
+
+Each session creates a manifest and UTF-8 raw event JSONL under `Saved/PsyUnreal/<session_id>/`. Times are monotonic microseconds on this machine. Shutdown during capture marks the session incomplete. Run [PsySpec verification](https://github.com/psygames-lab/psyspec#check-a-session) on the session folder. The script `unrealgames/games/pacman-unreal/verify.py` in the sibling collection exercises all three modes through the Win64 C++ game. Blueprint graphs have not been tested separately.
+
+## Live Mock on Windows
+
+1. Call Start Session with Offline Mock disabled. Immediately call Open Bridge Mock with the absolute path to the trusted PsyBridge CLI executable. Keep its `_internal` folder beside it. A private child process supplies a loopback port and a temporary token over a pipe.
+2. Poll Get Bridge State each frame. Wait for Ready before Begin Block. Continue using Log Event with the catalog code and label for marked events. The SDK sends sync pulses 241 and 242 itself.
+3. Call Close Bridge. It ends the current block and waits asynchronously for pending replies, a final clock sample and session closure. Keep the game ticking until Closed, then call End Session. On any failure or Interrupted state, call End Session with `interrupted` and start a new session for a retry. Never resend missing markers.
+
+The SDK writes `clock_pairs.jsonl` and `marker_requests.jsonl` alongside the Bridge's `markers.jsonl` and `bridge.json`. Check the session folder with PsySpec and the game's rules. Simulated results document software delivery only.
